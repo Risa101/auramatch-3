@@ -1,33 +1,23 @@
 #!/usr/bin/env bash
-# Deploy AuraMatch frontend
+# Deploy AuraMatch frontend (branch main)
 #
-#   scripts/deploy.sh <dev|uat|prod> <user@host|local>
-#
-#   user@host  build บนเครื่องนี้ -> ส่ง image ทาง ssh -> รันบน server (server ไม่ต้องออกเน็ต)
-#   local      build และรันบน Docker ของเครื่องนี้เลย (เช่น Jenkins ที่อยู่บน server เอง)
+#   scripts/deploy.sh local        build และรันบน Docker ของเครื่องนี้ (เช่น Jenkins บน server)
+#   scripts/deploy.sh user@host    build บนเครื่องนี้ -> ส่ง image ทาง ssh -> รันบน server
+#                                  (server ไม่ต้องออกอินเทอร์เน็ต)
 #
 # ตัวแปรที่ override ได้:
 #   API_URL   URL backend (default: Render)
-#   WEB_PORT  port ที่เปิด (default: prod=80, uat=8082, dev=8081)
-#   REF       git ref ที่จะ build (default: origin/<env>) ; Jenkins ใช้ REF=HEAD
+#   WEB_PORT  port ที่เปิด (default: 80)
+#   REF       git ref ที่จะ build (default: origin/main) ; Jenkins ใช้ REF=HEAD
 set -euo pipefail
 
-usage() { echo "usage: $0 <dev|uat|prod> <user@host|local>" >&2; exit 1; }
-
-ENV_NAME="${1:-}"
-TARGET="${2:-${DEPLOY_HOST:-}}"
-case "$ENV_NAME" in
-  prod) DEFAULT_PORT=80 ;;
-  uat)  DEFAULT_PORT=8082 ;;
-  dev)  DEFAULT_PORT=8081 ;;
-  *) usage ;;
-esac
-[ -n "$TARGET" ] || usage
+TARGET="${1:-${DEPLOY_HOST:-}}"
+[ -n "$TARGET" ] || { echo "usage: $0 <local|user@host>" >&2; exit 1; }
 
 API_URL="${API_URL:-https://auramatch-backend-sb6o.onrender.com}"
-WEB_PORT="${WEB_PORT:-$DEFAULT_PORT}"
-REF="${REF:-origin/$ENV_NAME}"
-CONTAINER="auramatch-$ENV_NAME"
+WEB_PORT="${WEB_PORT:-80}"
+REF="${REF:-origin/main}"
+CONTAINER="auramatch-web"
 
 cd "$(git rev-parse --show-toplevel)"
 
@@ -57,7 +47,7 @@ if [[ "$REF" == origin/* ]]; then
   git fetch -q origin "${REF#origin/}"
 fi
 SHA="$(git rev-parse --short "$REF")"
-IMAGE="auramatch-web:$ENV_NAME-$SHA"
+IMAGE="auramatch-web:$SHA"
 
 echo "==> build $IMAGE ($PLATFORM) จาก $REF"
 # build จาก git archive -> ได้โค้ดตาม commit นั้นตรง ๆ ไม่ปนไฟล์ที่ยังไม่ commit
@@ -70,9 +60,9 @@ if [ "$TARGET" != local ]; then
 fi
 
 echo "==> รัน $CONTAINER ที่ port $WEB_PORT"
-on_target "$CONTAINER" "$IMAGE" "$WEB_PORT" "$API_URL" "$ENV_NAME" <<'REMOTE'
+on_target "$CONTAINER" "$IMAGE" "$WEB_PORT" "$API_URL" <<'REMOTE'
 set -euo pipefail
-CONTAINER="$1" IMAGE="$2" WEB_PORT="$3" API_URL="$4" ENV_NAME="$5"
+CONTAINER="$1" IMAGE="$2" WEB_PORT="$3" API_URL="$4"
 docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
 docker run -d --name "$CONTAINER" --restart unless-stopped \
   -p "$WEB_PORT:80" -e API_URL="$API_URL" "$IMAGE" >/dev/null
@@ -83,11 +73,11 @@ for i in $(seq 1 15); do
   [ "$i" = 15 ] && { echo "healthz ไม่ผ่าน" >&2; docker logs --tail 50 "$CONTAINER" >&2; exit 1; }
   sleep 1
 done
-# ลบ image เก่าของ env นี้ เก็บไว้แค่ตัวปัจจุบัน + ก่อนหน้า 1 ตัว (ไว้ rollback)
+# ลบ image เก่า เก็บไว้แค่ตัวปัจจุบัน + ก่อนหน้า 1 ตัว (ไว้ rollback)
 docker images --format '{{.Repository}}:{{.Tag}}' auramatch-web \
-  | grep ":$ENV_NAME-" | grep -vx "$IMAGE" | tail -n +2 \
+  | grep -vx "$IMAGE" | grep -v ':latest$' | tail -n +2 \
   | xargs -r docker rmi >/dev/null 2>&1 || true
 REMOTE
 
-if [ "$TARGET" = local ]; then HOSTNAME_SHOWN=localhost; else HOSTNAME_SHOWN="${TARGET#*@}"; fi
-echo "==> เสร็จ: $ENV_NAME ($SHA) -> http://$HOSTNAME_SHOWN:$WEB_PORT"
+if [ "$TARGET" = local ]; then SHOWN=localhost; else SHOWN="${TARGET#*@}"; fi
+echo "==> เสร็จ: $SHA -> http://$SHOWN:$WEB_PORT"

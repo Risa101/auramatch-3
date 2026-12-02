@@ -4,48 +4,59 @@ image นี้ build React/Vite เป็นไฟล์ static แล้ว se
 (SPA fallback + security headers ชุดเดียวกับ `vercel.json`)
 backend (Flask) ไม่ได้อยู่ใน repo นี้ -- ค่าเริ่มต้นชี้ไป `https://auramatch-backend-sb6o.onrender.com`
 
-## วิธีที่ 1: สคริปต์ deploy จากเครื่องเรา (server ไม่ต้องออกอินเทอร์เน็ต) -- แนะนำ
+ใช้ branch เดียวคือ `main` -- deploy คือเอาโค้ดล่าสุดของ `main` ขึ้นไปรัน (container `auramatch-web`, port 80)
 
-ใช้กับ server ที่อยู่ในเครือข่ายภายในและออก HTTPS ไม่ได้ (clone / docker pull / npm ไม่ได้)
-เครื่องที่รันสคริปต์ต้องมี Docker และ SSH เข้า server ได้; server ต้องมี Docker
+## วิธีที่ 1: Jenkins (ให้ใครก็กด deploy ได้)
+
+Jenkins เปิดโล่ง ไม่มี login (ตั้งใจไว้สำหรับเครือข่ายปิด) มี job `auramatch-deploy` สร้างไว้ให้แล้ว
 
 ```bash
-scripts/deploy.sh prod user@SERVER     # build จาก origin/prod -> port 80
-scripts/deploy.sh uat  user@SERVER     # build จาก origin/uat  -> port 8082
-scripts/deploy.sh dev  user@SERVER     # build จาก origin/dev  -> port 8081
+# บน server
+cd auramatch-3/jenkins
+docker compose up -d --build        # -> http://SERVER:8080
 ```
 
-สคริปต์จะ: fetch branch -> build image (เลือก amd64/arm64 ตาม server ให้เอง) ->
-ส่ง image ทาง ssh -> รัน container `auramatch-<env>` -> เช็ค `/healthz`
-เก็บ image ก่อนหน้าไว้ 1 ตัวบน server สำหรับ rollback
+เข้า http://SERVER:8080 -> `auramatch-deploy` -> **Build Now**
+Jenkins จะดึง `main` ล่าสุด -> `npm test` + build image -> รันเว็บที่ port 80 -> เช็ค `/healthz`
+
+ค่าเริ่มต้น `DEPLOY_TARGET=local` = deploy ลง Docker เครื่องเดียวกับ Jenkins
+ถ้า Jenkins อยู่คนละเครื่องกับเว็บ ให้ตั้ง `DEPLOY_TARGET: user@SERVER` ใน `jenkins/docker-compose.yml`
+และใส่ SSH key ไว้ที่ `/root/.ssh/` ใน container Jenkins
+
+> Jenkins ต้องเข้า github.com, Docker Hub และ registry.npmjs.org ได้ (ดึงโค้ด / base image / npm)
+
+## วิธีที่ 2: สคริปต์จากเครื่องตัวเอง (server ไม่ต้องออกอินเทอร์เน็ต)
+
+เครื่องที่รันต้องมี Docker และ SSH เข้า server ได้; server ต้องมี Docker
+
+```bash
+scripts/deploy.sh user@SERVER       # build จาก origin/main -> ส่ง image ทาง ssh -> port 80
+```
 
 ตั้ง SSH key ไว้จะได้ไม่ต้องพิมพ์รหัสผ่าน: `ssh-copy-id user@SERVER`
 
-Rollback (บน server):
+## วิธีที่ 3: clone บน server แล้ว build ที่นั่น
 
 ```bash
-docker images auramatch-web                       # ดู tag ก่อนหน้า เช่น prod-1f5e3ce
-docker rm -f auramatch-prod
-docker run -d --name auramatch-prod --restart unless-stopped -p 80:80 auramatch-web:prod-1f5e3ce
-```
-
-## วิธีที่ 2: clone บน server แล้ว build ที่นั่น
-
-ใช้ได้เมื่อ server เข้า github.com, Docker Hub และ registry.npmjs.org ได้
-
-```bash
-git clone -b prod https://github.com/Risa101/auramatch-3.git
-cd auramatch-3
-docker compose up -d --build        # เปิดที่ port 80
+git clone https://github.com/Risa101/auramatch-3.git && cd auramatch-3
+docker compose up -d --build
 # อัปเดต: git pull && docker compose up -d --build
 ```
 
-## Branch และ CI
+## Rollback
 
-`dev` -> `release` -> `uat` -> `prod` (และ `main`)
-GitHub Actions (`.github/workflows/ci.yml`) รันทุก push / PR เข้า branch เหล่านี้:
+เก็บ image ก่อนหน้าไว้ 1 ตัวบน server
+
+```bash
+docker images auramatch-web                       # ดู tag ก่อนหน้า เช่น auramatch-web:a6e5b3b
+docker rm -f auramatch-web
+docker run -d --name auramatch-web --restart unless-stopped -p 80:80 auramatch-web:a6e5b3b
+```
+
+## CI
+
+GitHub Actions (`.github/workflows/ci.yml`) รันทุก push / PR เข้า `main`:
 `npm test` + `npm run build` + build Docker image แล้วทดสอบ `/healthz`, SPA route, security headers
-การ deploy ขึ้น server ภายในทำด้วย `scripts/deploy.sh` (GitHub เข้าถึง server ในเครือข่ายภายในไม่ได้)
 
 ## ตั้งค่า
 

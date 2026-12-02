@@ -1,4 +1,4 @@
-// job "auramatch-deploy" (สร้างอัตโนมัติจาก jenkins/init.groovy.d) ส่ง ENV และ DEPLOY_TARGET มา
+// job "auramatch-deploy" (สร้างอัตโนมัติจาก jenkins/init.groovy.d) -- กด Build Now แล้ว deploy main
 pipeline {
   agent any
   options {
@@ -6,17 +6,20 @@ pipeline {
     disableConcurrentBuilds()
     buildDiscarder(logRotator(numToKeepStr: '30'))
   }
+  environment {
+    // local = Docker เครื่องเดียวกับ Jenkins ; ตั้งเป็น user@host ใน jenkins/docker-compose.yml เพื่อส่งทาง ssh
+    DEPLOY_TARGET = "${env.DEPLOY_TARGET ?: 'local'}"
+  }
   stages {
     stage('Info') {
       steps {
-        script { currentBuild.displayName = "#${env.BUILD_NUMBER} ${params.ENV}" }
         sh 'git log -1 --oneline'
       }
     }
     stage('Build & Deploy') {
       steps {
-        // build image (รัน npm test ใน Dockerfile ด้วย) แล้วรัน container auramatch-<ENV>
-        sh 'REF=HEAD scripts/deploy.sh "$ENV" "$DEPLOY_TARGET"'
+        // build image (รัน npm test ใน Dockerfile ด้วย) แล้วรัน container auramatch-web
+        sh 'REF=HEAD scripts/deploy.sh "$DEPLOY_TARGET"'
       }
     }
   }
