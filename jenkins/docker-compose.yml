@@ -1,0 +1,19 @@
+# รัน Jenkins:  cd jenkins && docker compose up -d --build   -> http://SERVER:8080
+services:
+  jenkins:
+    build: .
+    image: auramatch-jenkins:latest
+    container_name: auramatch-jenkins
+    restart: unless-stopped
+    user: root            # ง่ายสุด: ใช้ docker.sock ได้เลยไม่ต้องตั้ง group
+    ports:
+      - "8080:8080"
+    environment:
+      REPO_URL: https://github.com/Risa101/auramatch-3.git
+      DEPLOY_TARGET: local   # Jenkins อยู่บน server เดียวกับเว็บ
+    volumes:
+      - jenkins_home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+volumes:
+  jenkins_home:

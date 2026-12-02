@@ -12,7 +12,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 COPY . .
-RUN npm run build
+RUN npm test && npm run build
 
 # ---------- Stage 2: serve with nginx ----------
 FROM nginx:1.27-alpine AS runtime
