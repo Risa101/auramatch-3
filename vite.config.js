@@ -5,7 +5,9 @@ import react from "@vitejs/plugin-react";
 // URL ของ backend บน Render -- ฝังตอน build production โดยตรง เพราะเข้าไปแก้
 // Environment Variables ในโปรเจกต์ Vercel ไม่ได้ (ค่าเดิมที่นั่นยังชี้ไป Railway
 // ซึ่งปิดแล้ว) ค่านี้จึงทับ VITE_API_BASE_URL / VITE_API_URL จาก Vercel
-const PRODUCTION_API_URL = "https://auramatch-backend-sb6o.onrender.com";
+// ตั้ง PRODUCTION_API_URL ตอน build เพื่อชี้ไป backend อื่นได้ (เช่น Docker build arg API_URL)
+const PRODUCTION_API_URL =
+  process.env.PRODUCTION_API_URL || "https://auramatch-backend-sb6o.onrender.com";
 
 // Vite config
 export default defineConfig(({ mode }) => ({

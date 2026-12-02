@@ -1,0 +1,14 @@
+services:
+  web:
+    build:
+      context: .
+      args:
+        # เปลี่ยนได้ใน .env ข้าง docker-compose.yml หรือ export ก่อนรัน
+        API_URL: ${API_URL:-https://auramatch-backend-sb6o.onrender.com}
+    image: auramatch-web:latest
+    container_name: auramatch-web
+    restart: unless-stopped
+    environment:
+      API_URL: ${API_URL:-https://auramatch-backend-sb6o.onrender.com}
+    ports:
+      - "${WEB_PORT:-80}:80"
