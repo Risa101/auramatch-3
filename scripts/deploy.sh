@@ -64,6 +64,8 @@ on_target "$CONTAINER" "$IMAGE" "$WEB_PORT" "$API_URL" <<'REMOTE'
 set -euo pipefail
 CONTAINER="$1" IMAGE="$2" WEB_PORT="$3" API_URL="$4"
 docker rm -f "$CONTAINER" >/dev/null 2>&1 || true
+# container ชื่อเก่าจากตอนแยก dev/uat/prod (จับ port อยู่)
+docker rm -f auramatch-prod auramatch-uat auramatch-dev >/dev/null 2>&1 || true
 docker run -d --name "$CONTAINER" --restart unless-stopped \
   -p "$WEB_PORT:80" -e API_URL="$API_URL" "$IMAGE" >/dev/null
 for i in $(seq 1 15); do
