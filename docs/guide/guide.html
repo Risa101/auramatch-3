@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>AuraMatch — คู่มือฉบับเข้าใจง่าย</title>
+<style>
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  :root {
+    --rose: #D23669; --rose-soft: #FBEAF0; --gold: #C5A358; --gold-soft: #F7F0E1;
+    --ink: #24202A; --quiet: #6B6470; --line: #E6E1E4; --bg: #FDFCFB;
+    --ok: #2E7D4F; --ok-soft: #E6F3EB; --bad: #C0392B; --bad-soft: #FBE9E7;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: "Sukhumvit Set", "Thonburi", sans-serif; color: var(--ink);
+         font-size: 10.8pt; line-height: 1.6; margin: 0; }
+  h1, h2, h3 { line-height: 1.35; margin: 0; }
+  h2 { font-size: 18pt; color: var(--rose); margin: 0 0 3mm; padding: 2.5mm 0 1.5mm; line-height: 1.6;
+       border-bottom: 2px solid var(--rose-soft); }
+  h3 { font-size: 12.5pt; margin: 4.5mm 0 1.5mm; line-height: 1.6; }
+  p { margin: 0 0 3mm; }
+  code, .mono { font-family: "SF Mono", Menlo, monospace; font-size: 9.5pt;
+         background: #F3F0F2; padding: 0.3mm 1.4mm; border-radius: 1.2mm; }
+  pre { font-family: "SF Mono", Menlo, monospace; font-size: 9.5pt; line-height: 1.55;
+        background: #2A2530; color: #F5F0F3; padding: 4mm 5mm; border-radius: 2.5mm;
+        margin: 2mm 0 4mm; white-space: pre-wrap; }
+  pre .c { color: #A79FB0; }
+  .page { page-break-after: always; }
+  .page:last-child { page-break-after: auto; }
+  .lead { font-size: 11.8pt; color: var(--quiet); margin-bottom: 3.5mm; }
+
+  /* cover */
+  .cover { height: 255mm; display: flex; flex-direction: column; justify-content: center; }
+  .cover .brand { font-size: 12pt; letter-spacing: 3px; color: var(--gold); font-weight: 600; }
+  .cover h1 { font-size: 40pt; color: var(--rose); margin: 3mm 0 2mm; }
+  .cover .sub { font-size: 17pt; color: var(--ink); margin-bottom: 10mm; }
+  .cover .who { font-size: 11.5pt; color: var(--quiet); border-left: 3px solid var(--gold);
+                padding-left: 4mm; }
+  .toc { margin-top: 14mm; font-size: 11.5pt; columns: 2; column-gap: 10mm; }
+  .toc div { padding: 1mm 0; border-bottom: 1px dotted var(--line); break-inside: avoid; }
+  .toc b { color: var(--rose); display: inline-block; width: 7mm; }
+
+  /* boxes */
+  .note { border-radius: 2.5mm; padding: 3mm 4.5mm; margin: 2.5mm 0 3mm; break-inside: avoid; }
+  .note.tip { background: var(--gold-soft); border-left: 4px solid var(--gold); }
+  .note.warn { background: var(--bad-soft); border-left: 4px solid var(--bad); }
+  .note.ok { background: var(--ok-soft); border-left: 4px solid var(--ok); }
+  .note b.t { display: block; margin-bottom: 1mm; }
+
+  table { width: 100%; border-collapse: collapse; margin: 1.5mm 0 3mm; font-size: 10pt; line-height: 1.5; }
+  th { background: var(--rose-soft); color: var(--ink); text-align: left; font-weight: 600;
+       padding: 1.6mm 2.6mm; }
+  td { padding: 1.5mm 2.6mm; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr { break-inside: avoid; }
+  td.name { font-weight: 600; white-space: nowrap; }
+  .like { color: var(--quiet); font-size: 10pt; }
+
+  /* diagram */
+  .flow { display: flex; align-items: stretch; gap: 0; margin: 4mm 0 5mm; break-inside: avoid; }
+  .flow .node { flex: 1; border: 1.5px solid var(--line); border-radius: 3mm; padding: 3mm;
+                text-align: center; background: white; }
+  .flow .node .ic { font-size: 9pt; color: var(--gold); font-weight: 700; }
+  .flow .node b { display: block; font-size: 11.5pt; }
+  .flow .node span { display: block; font-size: 9.5pt; color: var(--quiet); line-height: 1.45; }
+  .flow .node.main { border-color: var(--rose); background: var(--rose-soft); }
+  .flow .arrow { width: 9mm; display: flex; align-items: center; justify-content: center;
+                 color: var(--quiet); font-size: 15pt; }
+  .zone { border: 1.5px dashed var(--gold); border-radius: 3.5mm; padding: 2mm 4mm 1mm;
+          margin: 3mm 0 5mm; background: #FFFDF8; break-inside: avoid; }
+  .zone .zt { font-size: 9.5pt; color: var(--gold); font-weight: 700; }
+
+  /* steps */
+  .steps { counter-reset: s; margin: 3mm 0 4mm; padding: 0; list-style: none; }
+  .steps li { counter-increment: s; position: relative; padding: 0 0 2.4mm 13mm; break-inside: avoid; }
+  .steps li::before { content: counter(s); position: absolute; left: 0; top: 0.3mm;
+                      width: 8.5mm; height: 8.5mm; border-radius: 50%; background: var(--rose);
+                      color: white; font-weight: 700; text-align: center; line-height: 8.5mm;
+                      font-size: 11pt; }
+  .steps li > b { display: block; }
+  .steps li > span { color: var(--quiet); font-size: 10pt; line-height: 1.5; display: block; }
+
+  /* file tree */
+  .tree { font-family: "SF Mono", Menlo, monospace; font-size: 9.6pt; line-height: 1.7;
+          background: white; border: 1px solid var(--line); border-radius: 2.5mm;
+          padding: 3.5mm 4.5mm; margin: 2mm 0 4mm; break-inside: avoid; }
+  .tree .d { color: var(--rose); font-weight: 700; }
+  .tree .f { color: var(--ink); }
+  .tree .x { font-family: "Sukhumvit Set", sans-serif; color: var(--quiet); font-size: 9.8pt; }
+  .tree .row { display: flex; }
+  .tree .row .l { white-space: pre; min-width: 66mm; }
+  .tag { display: inline-block; font-size: 8.5pt; font-weight: 700; padding: 0 2mm;
+         border-radius: 1.5mm; margin-left: 1mm; vertical-align: 1px; }
+  .tag.edit { background: var(--ok-soft); color: var(--ok); }
+  .tag.ops { background: var(--gold-soft); color: #8A6D2B; }
+  .tag.no { background: var(--bad-soft); color: var(--bad); }
+
+  .two { display: flex; gap: 5mm; }
+  .two > div { flex: 1; }
+  .card { border: 1px solid var(--line); border-radius: 3mm; padding: 3.5mm 4.5mm; break-inside: avoid; }
+  .card h4 { margin: 0 0 1.5mm; font-size: 11.5pt; color: var(--rose); }
+  .small { font-size: 9.5pt; color: var(--quiet); }
+  .glossary td:first-child { width: 30mm; font-weight: 600; }
+</style>
+</head>
+<body>
+
+<!-- ============ COVER ============ -->
+<section class="page cover">
+  <div class="brand">AURAMATCH</div>
+  <h1>คู่มือฉบับเข้าใจง่าย</h1>
+  <div class="sub">ระบบนี้ใช้อะไร ทำอะไร มีไฟล์อะไรบ้าง และ deploy ยังไง</div>
+  <div class="who">
+    สำหรับทุกคนในทีม — ไม่ต้องเป็นโปรแกรมเมอร์ก็อ่านเข้าใจ<br>
+    อัปเดตล่าสุด 3 ธันวาคม 2569 · repo <span class="mono">github.com/Risa101/auramatch-3</span> (branch <span class="mono">main</span>)
+  </div>
+  <div class="toc">
+    <div><b>1</b> AuraMatch คืออะไร</div>
+    <div><b>2</b> ภาพรวมระบบ</div>
+    <div><b>3</b> เครื่องมือที่ใช้ และใช้ทำอะไร</div>
+    <div><b>4</b> โครงสร้างไฟล์</div>
+    <div><b>5</b> ตอน build เกิดอะไรขึ้น</div>
+    <div><b>6</b> วิธี deploy (กดปุ่มเดียว)</div>
+    <div><b>7</b> แก้โค้ดแล้วต้องทำอะไรต่อ</div>
+    <div><b>8</b> ปัญหาที่เจอบ่อย</div>
+    <div><b>9</b> คำศัพท์ที่ควรรู้</div>
+    <div><b>10</b> ที่อยู่ระบบทั้งหมด</div>
+  </div>
+</section>
+
+<!-- ============ 1-2 ============ -->
+<section class="page">
+  <h2>1. AuraMatch คืออะไร</h2>
+  <p class="lead">เว็บวิเคราะห์ "สีประจำตัว" (Personal Color) และรูปหน้า จากรูปถ่าย แล้วแนะนำเครื่องสำอาง ทรงผม และลุคแต่งหน้าที่เข้ากับผู้ใช้</p>
+  <p>ผู้ใช้อัปโหลดรูป → ระบบบอกว่าเป็นโทนฤดูไหน (Spring / Summer / Autumn / Winter) และหน้าทรงอะไร → แนะนำสินค้าและลุคที่เหมาะ มีระบบสมาชิก ประวัติการวิเคราะห์ คูปอง และหน้าแอดมินสำหรับจัดการสินค้า</p>
+
+  <h2 style="margin-top:8mm">2. ภาพรวมระบบ</h2>
+  <p>ระบบแบ่งเป็น 3 ส่วนใหญ่ <b>ส่วนที่อยู่บน server ของเรามีแค่ "หน้าเว็บ" กับ "Jenkins"</b> ส่วนหลังบ้าน (backend) และระบบ login อยู่ข้างนอก</p>
+
+  <div class="flow">
+    <div class="node"><div class="ic">ผู้ใช้</div><b>Browser</b><span>เปิดเว็บจากมือถือ<br>หรือคอมพิวเตอร์</span></div>
+    <div class="arrow">→</div>
+    <div class="node main"><div class="ic">หน้าเว็บ</div><b>AuraMatch Web</b><span>server ของเรา<br>10.198.200.129</span></div>
+    <div class="arrow">→</div>
+    <div class="node"><div class="ic">หลังบ้าน</div><b>Backend</b><span>อยู่ที่ Render<br>API + ฐานข้อมูล + AI</span></div>
+    <div class="arrow">+</div>
+    <div class="node"><div class="ic">ระบบสมาชิก</div><b>Firebase</b><span>สมัคร / เข้าสู่ระบบ<br>Google, Facebook</span></div>
+  </div>
+
+  <div class="note tip"><b class="t">เปรียบเทียบให้เห็นภาพ</b>
+    หน้าเว็บ = <b>หน้าร้าน</b> ที่ลูกค้าเห็น · Backend = <b>ห้องครัว</b> ที่ทำงานจริง (เก็บข้อมูล วิเคราะห์รูป) · Firebase = <b>พนักงานเช็คบัตรสมาชิก</b> · Jenkins = <b>ปุ่มเปิดร้านเวอร์ชันใหม่</b>
+  </div>
+
+  <h3>สิ่งที่อยู่บน server ของเรา (10.198.200.129)</h3>
+  <table>
+    <tr><th>ชื่อ</th><th>เปิดที่</th><th>หน้าที่</th></tr>
+    <tr><td class="name">เว็บ AuraMatch</td><td><span class="mono">http://10.198.200.129</span></td><td>หน้าเว็บที่ผู้ใช้เข้าใช้งาน</td></tr>
+    <tr><td class="name">Jenkins</td><td><span class="mono">http://10.198.200.129:8080</span></td><td>ปุ่มสำหรับเอาโค้ดเวอร์ชันใหม่ขึ้นเว็บ (ไม่ต้อง login)</td></tr>
+  </table>
+  <p class="small">Server: Ubuntu 24.04 · RAM 15 GB + swap 4 GB · disk 293 GB · อยู่ในเครือข่าย มข.</p>
+</section>
+
+<!-- ============ 3 TOOLS ============ -->
+<section class="page">
+  <h2>3. เครื่องมือที่ใช้ และใช้ทำอะไร</h2>
+  <p class="lead">ไม่ต้องจำทั้งหมด แค่รู้ว่าแต่ละตัวมีไว้ทำอะไร เวลามีปัญหาจะรู้ว่าต้องดูตรงไหน</p>
+
+  <h3>ส่วนหน้าเว็บ (ที่อยู่ใน repo นี้)</h3>
+  <table>
+    <tr><th style="width:30mm">เครื่องมือ</th><th style="width:48mm">เปรียบเหมือน</th><th>ใช้ทำอะไรในโปรเจกต์นี้</th></tr>
+    <tr><td class="name">React</td><td class="like">ตัวต่อเลโก้ของหน้าเว็บ</td><td>สร้างหน้าเว็บเป็นชิ้น ๆ (ปุ่ม เมนู หน้าแต่ละหน้า) แล้วประกอบกัน</td></tr>
+    <tr><td class="name">Vite</td><td class="like">เครื่องแพ็กของ</td><td>รันเว็บตอนพัฒนา และรวมโค้ดทั้งหมดเป็นไฟล์พร้อมใช้ (โฟลเดอร์ <span class="mono">dist</span>)</td></tr>
+    <tr><td class="name">Tailwind CSS</td><td class="like">ชุดสีและเสื้อผ้าสำเร็จรูป</td><td>แต่งหน้าตาเว็บ สี ขนาด ระยะห่าง</td></tr>
+    <tr><td class="name">Framer Motion / AOS</td><td class="like">เอฟเฟกต์บนเวที</td><td>ภาพเคลื่อนไหว ตัวหนังสือค่อย ๆ โผล่</td></tr>
+    <tr><td class="name">MediaPipe</td><td class="like">ตาที่มองหน้าคน</td><td>หาจุดบนใบหน้าในรูป (ทำงานใน browser) เพื่อดูรูปหน้า</td></tr>
+    <tr><td class="name">i18next</td><td class="like">ล่ามแปลภาษา</td><td>สลับภาษาไทย / อังกฤษ</td></tr>
+    <tr><td class="name">Node.js + npm</td><td class="like">ร้านขายอะไหล่</td><td>ดาวน์โหลด library ต่าง ๆ ที่โปรเจกต์ใช้ (รายการอยู่ใน <span class="mono">package.json</span>)</td></tr>
+  </table>
+
+  <h3>ส่วนที่อยู่ข้างนอก</h3>
+  <table>
+    <tr><th style="width:30mm">บริการ</th><th style="width:48mm">เปรียบเหมือน</th><th>ใช้ทำอะไร</th></tr>
+    <tr><td class="name">Backend (Render)</td><td class="like">ห้องครัว</td><td>API ทั้งหมด ฐานข้อมูล MySQL และ AI (Gemini) — อยู่อีก repo ไม่ได้อยู่ในนี้</td></tr>
+    <tr><td class="name">Firebase</td><td class="like">พนักงานเช็คบัตร</td><td>ระบบสมัครสมาชิก / login (project <span class="mono">auramatch1</span>)</td></tr>
+  </table>
+
+  <h3>ส่วนที่ใช้เอาเว็บขึ้น server</h3>
+  <table>
+    <tr><th style="width:30mm">เครื่องมือ</th><th style="width:48mm">เปรียบเหมือน</th><th>ใช้ทำอะไร</th></tr>
+    <tr><td class="name">Git / GitHub</td><td class="like">ตู้เก็บเอกสารที่จำทุกเวอร์ชัน</td><td>เก็บโค้ดและประวัติการแก้ทั้งหมด ใช้ branch เดียวคือ <span class="mono">main</span></td></tr>
+    <tr><td class="name">GitHub Actions</td><td class="like">ผู้ตรวจงานอัตโนมัติ</td><td>ทุกครั้งที่ส่งโค้ดเข้า <span class="mono">main</span> จะลองเทสและ build ให้ดูว่าพังไหม</td></tr>
+    <tr><td class="name">Docker</td><td class="like">กล่องพัสดุสำเร็จรูป</td><td>แพ็กเว็บพร้อมทุกอย่างที่ต้องใช้ไว้ในกล่องเดียว ย้ายไปเครื่องไหนก็รันได้เหมือนเดิม</td></tr>
+    <tr><td class="name">nginx</td><td class="like">พนักงานหน้าร้าน</td><td>อยู่ในกล่อง Docker คอยส่งหน้าเว็บให้ผู้ใช้ที่เข้ามา</td></tr>
+    <tr><td class="name">Jenkins</td><td class="like">ปุ่มเปิดร้านเวอร์ชันใหม่</td><td>กดปุ่มเดียว → ดึงโค้ดล่าสุด → build → เอาขึ้นเว็บให้อัตโนมัติ</td></tr>
+  </table>
+</section>
+
+<!-- ============ 4 FILES ============ -->
+<section class="page">
+  <h2>4. โครงสร้างไฟล์</h2>
+  <p class="lead">ป้ายสีบอกว่าไฟล์ไหนแก้บ่อย ไฟล์ไหนเกี่ยวกับการ deploy และไฟล์ไหนห้ามแตะ</p>
+  <p class="small">
+    <span class="tag edit">แก้บ่อย</span> ส่วนหน้าเว็บ แก้ได้ตามงาน &nbsp;
+    <span class="tag ops">deploy</span> เกี่ยวกับการขึ้น server แก้เมื่อรู้ว่าทำอะไร &nbsp;
+    <span class="tag no">ห้ามแก้มือ</span> ระบบสร้างเอง
+  </p>
+
+  <div class="tree">
+    <div class="row"><span class="l"><span class="d">auramatch-3/</span></span><span class="x">โฟลเดอร์หลักของโปรเจกต์</span></div>
+    <div class="row"><span class="l">├── <span class="d">src/</span> <span class="tag edit">แก้บ่อย</span></span><span class="x">โค้ดหน้าเว็บทั้งหมด</span></div>
+    <div class="row"><span class="l">│   ├── <span class="d">pages/</span></span><span class="x">แต่ละหน้าของเว็บ (หน้าแรก, วิเคราะห์, login …)</span></div>
+    <div class="row"><span class="l">│   │   └── <span class="d">admin/</span></span><span class="x">หน้าแอดมิน: จัดการสินค้า, ยอดขาย</span></div>
+    <div class="row"><span class="l">│   ├── <span class="d">components/</span></span><span class="x">ชิ้นส่วนที่ใช้ซ้ำ: เมนูบน, ท้ายเว็บ, ปุ่ม</span></div>
+    <div class="row"><span class="l">│   ├── <span class="d">callapi/</span> · <span class="d">api/</span></span><span class="x">โค้ดที่คุยกับ backend</span></div>
+    <div class="row"><span class="l">│   ├── <span class="d">data/</span></span><span class="x">ข้อมูลคงที่: สีแต่ละฤดู, รูปหน้า, สินค้า</span></div>
+    <div class="row"><span class="l">│   ├── <span class="d">utils/</span></span><span class="x">ฟังก์ชันช่วย + ไฟล์เทส (*.test.js)</span></div>
+    <div class="row"><span class="l">│   ├── <span class="d">lib/</span></span><span class="x">ตั้งค่า Firebase, ภาษา, การ login</span></div>
+    <div class="row"><span class="l">│   ├── <span class="d">hooks/</span></span><span class="x">ตัวช่วยดึงข้อมูลโปรไฟล์ผู้ใช้</span></div>
+    <div class="row"><span class="l">│   └── <span class="f">App.jsx</span> · <span class="f">main.jsx</span></span><span class="x">จุดเริ่มต้นของเว็บ + รายการหน้า (route)</span></div>
+    <div class="row"><span class="l">├── <span class="d">public/</span> <span class="tag edit">แก้บ่อย</span></span><span class="x">รูปภาพ: สินค้า, ลุคแต่งหน้า, รูปหน้า, โลโก้</span></div>
+    <div class="row"><span class="l">├── <span class="f">package.json</span></span><span class="x">รายชื่อ library ที่ใช้ + คำสั่ง (dev, build, test)</span></div>
+    <div class="row"><span class="l">├── <span class="f">package-lock.json</span> <span class="tag no">ห้ามแก้มือ</span></span><span class="x">ล็อกเวอร์ชัน library (npm สร้างให้)</span></div>
+    <div class="row"><span class="l">├── <span class="f">vite.config.js</span></span><span class="x">ตั้งค่า Vite + ที่อยู่ backend</span></div>
+    <div class="row"><span class="l">├── <span class="f">index.html</span></span><span class="x">หน้า HTML หลัก (React มาวาดทับ)</span></div>
+    <div class="row"><span class="l">│</span><span class="x"></span></div>
+    <div class="row"><span class="l">├── <span class="f">Dockerfile</span> <span class="tag ops">deploy</span></span><span class="x">สูตรแพ็กเว็บใส่กล่อง Docker</span></div>
+    <div class="row"><span class="l">├── <span class="d">docker/nginx/</span> <span class="tag ops">deploy</span></span><span class="x">ตั้งค่าพนักงานหน้าร้าน (nginx)</span></div>
+    <div class="row"><span class="l">├── <span class="f">docker-compose.yml</span> <span class="tag ops">deploy</span></span><span class="x">สั่งรันเว็บด้วย Docker แบบง่าย</span></div>
+    <div class="row"><span class="l">├── <span class="d">scripts/</span><span class="f">deploy.sh</span> <span class="tag ops">deploy</span></span><span class="x">สคริปต์ build + เปลี่ยนเว็บเป็นเวอร์ชันใหม่</span></div>
+    <div class="row"><span class="l">├── <span class="f">Jenkinsfile</span> <span class="tag ops">deploy</span></span><span class="x">ขั้นตอนที่ Jenkins ทำเมื่อกด Build Now</span></div>
+    <div class="row"><span class="l">├── <span class="d">jenkins/</span> <span class="tag ops">deploy</span></span><span class="x">ตัวติดตั้ง Jenkins</span></div>
+    <div class="row"><span class="l">├── <span class="d">.github/workflows/</span> <span class="tag ops">deploy</span></span><span class="x">ผู้ตรวจงานอัตโนมัติ (GitHub Actions)</span></div>
+    <div class="row"><span class="l">├── <span class="f">DEPLOY.md</span></span><span class="x">คู่มือ deploy ฉบับสั้นสำหรับโปรแกรมเมอร์</span></div>
+    <div class="row"><span class="l">│</span><span class="x"></span></div>
+    <div class="row"><span class="l">├── <span class="d">node_modules/</span> <span class="tag no">ห้ามแก้มือ</span></span><span class="x">library ที่โหลดมา (ไม่อยู่ใน GitHub)</span></div>
+    <div class="row"><span class="l">└── <span class="d">dist/</span> <span class="tag no">ห้ามแก้มือ</span></span><span class="x">ผลลัพธ์จากการ build (ไม่อยู่ใน GitHub)</span></div>
+  </div>
+
+  <div class="note warn"><b class="t">ห้ามใส่รหัสผ่านหรือ key ลับในไฟล์ใด ๆ ของ repo</b>
+    repo นี้เป็น public ใครก็เปิดอ่านได้ ค่าลับให้ใส่ในไฟล์ <span class="mono">.env</span> ซึ่ง Git จะไม่ส่งขึ้น GitHub
+  </div>
+</section>
+
+<!-- ============ 5 BUILD ============ -->
+<section class="page">
+  <h2>5. ตอน build เกิดอะไรขึ้น</h2>
+  <p class="lead">"Build" คือการแปลงโค้ดที่เราเขียน ให้กลายเป็นเว็บที่พร้อมใช้งาน แล้วแพ็กใส่กล่อง Docker — ระบบทำให้เองทั้งหมดเมื่อกด Build Now</p>
+
+  <ol class="steps">
+    <li><b>ดึงโค้ดล่าสุดจาก GitHub</b><span>Jenkins โหลดโค้ดใน branch <span class="mono">main</span> มาไว้ในเครื่อง</span></li>
+    <li><b>ดาวน์โหลด library — <span class="mono">npm ci</span></b><span>โหลดทุกอย่างตามรายการใน <span class="mono">package-lock.json</span> (เหมือนซื้ออะไหล่ตามใบสั่ง)</span></li>
+    <li><b>ตรวจโค้ด — <span class="mono">npm test</span></b><span>รันเทสอัตโนมัติ 27 ข้อ ถ้าไม่ผ่าน build จะหยุด เว็บเดิมยังทำงานต่อ</span></li>
+    <li><b>สร้างหน้าเว็บ — <span class="mono">npm run build</span></b><span>Vite รวมโค้ดทั้งหมดเป็นไฟล์เล็ก ๆ ในโฟลเดอร์ <span class="mono">dist</span></span></li>
+    <li><b>แพ็กใส่กล่อง Docker</b><span>เอาไฟล์ใน <span class="mono">dist</span> ใส่กล่องที่มี nginx ตั้งชื่อกล่องตามรหัส commit เช่น <span class="mono">auramatch-web:46efa72</span></span></li>
+    <li><b>เปลี่ยนเว็บเป็นตัวใหม่</b><span>ปิดกล่องเก่า เปิดกล่องใหม่ที่ port 80 (เว็บหยุดแค่ไม่กี่วินาที)</span></li>
+    <li><b>เช็คว่าเว็บขึ้นจริง</b><span>เรียก <span class="mono">/healthz</span> ต้องได้คำตอบ <span class="mono">ok</span> ภายใน 15 วินาที ไม่งั้นถือว่าพัง</span></li>
+    <li><b>เก็บกวาด</b><span>ลบกล่องเก่า เก็บไว้แค่ตัวก่อนหน้า 1 ตัว เผื่อต้องย้อนกลับ</span></li>
+  </ol>
+
+  <div class="two">
+    <div class="note ok"><b class="t">ถ้า build ผ่าน</b>
+      Jenkins ขึ้นสีเขียว เว็บที่ <span class="mono">http://10.198.200.129</span> เป็นเวอร์ชันใหม่แล้ว ใช้เวลาประมาณ 2–4 นาที
+    </div>
+    <div class="note warn"><b class="t">ถ้า build ไม่ผ่าน</b>
+      Jenkins ขึ้นสีแดง <b>เว็บเดิมยังใช้งานได้ปกติ</b> กดเข้าไปดู "Console Output" ว่าพังที่ขั้นไหน (ดูหัวข้อ 8)
+    </div>
+  </div>
+
+  <h3>ค่าที่ตั้งได้ตอน build</h3>
+  <table>
+    <tr><th style="width:34mm">ค่า</th><th style="width:60mm">ค่าเริ่มต้น</th><th>ใช้ทำอะไร</th></tr>
+    <tr><td class="name"><span class="mono">API_URL</span></td><td><span class="mono">https://auramatch-backend-sb6o.onrender.com</span></td><td>ที่อยู่ backend ที่หน้าเว็บจะเรียก</td></tr>
+    <tr><td class="name"><span class="mono">WEB_PORT</span></td><td><span class="mono">80</span></td><td>port ที่เปิดเว็บบน server</td></tr>
+  </table>
+</section>
+
+<!-- ============ 6 DEPLOY ============ -->
+<section class="page">
+  <h2>6. วิธี deploy (กดปุ่มเดียว)</h2>
+  <p class="lead">"Deploy" คือการเอาโค้ดเวอร์ชันล่าสุดขึ้นเว็บจริง ใครในทีมก็ทำได้ ต้องอยู่ในเครือข่าย มข. เท่านั้น</p>
+
+  <ol class="steps">
+    <li><b>เปิด Jenkins</b><span>เข้า <span class="mono">http://10.198.200.129:8080</span> ใน browser (ไม่ต้อง login)</span></li>
+    <li><b>คลิก job ชื่อ <span class="mono">auramatch-deploy</span></b><span>อยู่ในรายการกลางหน้าจอ</span></li>
+    <li><b>กด "Build Now" ที่เมนูซ้าย</b><span>จะมีรายการ build ใหม่ขึ้นมุมล่างซ้าย เช่น #5</span></li>
+    <li><b>รอจนเสร็จ (ประมาณ 2–4 นาที)</b><span>คลิกที่ #5 → "Console Output" เพื่อดูความคืบหน้าแบบสด ๆ</span></li>
+    <li><b>เช็คผล</b><span>บรรทัดสุดท้ายขึ้น <span class="mono">Finished: SUCCESS</span> = สำเร็จ · เปิด <span class="mono">http://10.198.200.129</span> ดูเว็บใหม่ได้เลย</span></li>
+  </ol>
+
+  <div class="note warn"><b class="t">ต้องทำก่อน: server ต้อง login เน็ต มข.</b>
+    server อยู่หลังระบบ login ของ มข. (NAC) ถ้ายังไม่ได้ login Jenkins จะโหลดโค้ดจาก GitHub ไม่ได้ และขึ้น error
+    <span class="mono">Failed to connect to github.com port 443</span> วิธี login อยู่ในหัวข้อ 8
+  </div>
+
+  <h3>ย้อนกลับไปเวอร์ชันก่อนหน้า (Rollback)</h3>
+  <p>ถ้าเวอร์ชันใหม่มีปัญหา ให้คนที่เข้า server ได้ (SSH) พิมพ์คำสั่งนี้ ใช้เวลาไม่ถึง 1 นาที</p>
+<pre><span class="c"># 1) ดูว่ามีกล่องเวอร์ชันไหนบ้าง</span>
+docker images auramatch-web
+<span class="c"># 2) ปิดตัวปัจจุบัน แล้วเปิดตัวก่อนหน้า (เปลี่ยน 46efa72 เป็นรหัสที่เห็นในข้อ 1)</span>
+docker rm -f auramatch-web
+docker run -d --name auramatch-web --restart unless-stopped -p 80:80 auramatch-web:46efa72</pre>
+
+  <h3>วิธีสำรอง (เมื่อ Jenkins ใช้ไม่ได้)</h3>
+  <table>
+    <tr><th style="width:44mm">วิธี</th><th style="width:52mm">ต้องมี</th><th>คำสั่ง</th></tr>
+    <tr><td class="name">สคริปต์จากเครื่องตัวเอง</td><td>Docker + SSH key เข้า server</td><td><span class="mono">scripts/deploy.sh project@10.198.200.129</span></td></tr>
+    <tr><td class="name">build บน server ตรง ๆ</td><td>SSH + server ออกเน็ตได้</td><td><span class="mono">git pull && docker compose up -d --build</span></td></tr>
+  </table>
+</section>
+
+<!-- ============ 7 DEV WORKFLOW ============ -->
+<section class="page">
+  <h2>7. แก้โค้ดแล้วต้องทำอะไรต่อ</h2>
+  <p class="lead">สำหรับคนที่แก้หน้าเว็บ — ตั้งแต่เปิดโปรเจกต์ครั้งแรก จนงานขึ้นเว็บจริง</p>
+
+  <h3>ครั้งแรก (ทำครั้งเดียว)</h3>
+<pre><span class="c"># ต้องมี Node.js 22 และ Git ในเครื่องก่อน</span>
+git clone https://github.com/Risa101/auramatch-3.git
+cd auramatch-3
+npm install                 <span class="c"># โหลด library (ครั้งแรกใช้เวลาสักพัก)</span></pre>
+
+  <h3>ทุกครั้งที่แก้งาน</h3>
+  <ol class="steps">
+    <li><b>อัปเดตโค้ดให้ล่าสุดก่อนเริ่ม</b><span><span class="mono">git pull</span></span></li>
+    <li><b>เปิดเว็บในเครื่องตัวเอง</b><span><span class="mono">npm run dev</span> แล้วเปิด <span class="mono">http://localhost:5173</span> — แก้ไฟล์แล้วหน้าเว็บเปลี่ยนตามทันที</span></li>
+    <li><b>แก้ไฟล์ใน <span class="mono">src/</span> หรือ <span class="mono">public/</span></b><span>ดูหัวข้อ 4 ว่าไฟล์ไหนทำอะไร</span></li>
+    <li><b>เช็คว่าไม่พัง</b><span><span class="mono">npm test</span> และ <span class="mono">npm run build</span> ต้องผ่านทั้งคู่</span></li>
+    <li><b>บันทึกและส่งขึ้น GitHub</b><span><span class="mono">git add .</span> → <span class="mono">git commit -m "อธิบายสั้น ๆ ว่าแก้อะไร"</span> → <span class="mono">git push</span></span></li>
+    <li><b>เอาขึ้นเว็บจริง</b><span>เปิด Jenkins แล้วกด Build Now (หัวข้อ 6)</span></li>
+  </ol>
+
+  <div class="note tip"><b class="t">ทำไมเปิด localhost แล้ว login / ดึงข้อมูลไม่ได้?</b>
+    ตอน <span class="mono">npm run dev</span> เว็บจะส่งคำขอไปที่ backend ในเครื่องตัวเอง (<span class="mono">127.0.0.1:5010</span>) ถ้าไม่ได้เปิด backend ไว้ หน้าที่ต้องใช้ข้อมูลจะว่าง — เรื่องปกติ ไม่ใช่โค้ดพัง
+  </div>
+
+  <div class="note warn"><b class="t">ข้อห้าม</b>
+    ห้ามแก้ไฟล์ใน <span class="mono">node_modules/</span> หรือ <span class="mono">dist/</span> · ห้าม push ไฟล์ <span class="mono">.env</span> · ห้ามใส่รหัสผ่านในโค้ด
+  </div>
+</section>
+
+<!-- ============ 8 TROUBLESHOOT ============ -->
+<section class="page">
+  <h2>8. ปัญหาที่เจอบ่อย</h2>
+  <table>
+    <tr><th style="width:52mm">อาการ</th><th style="width:44mm">สาเหตุ</th><th>วิธีแก้</th></tr>
+    <tr><td>Jenkins แดง:<br><span class="mono">Failed to connect to github.com port 443</span></td><td>server ยังไม่ได้ login เน็ต มข.</td><td>login ตามกล่องด้านล่าง แล้วกด Build Now ใหม่</td></tr>
+    <tr><td>Jenkins แดงตอน <span class="mono">npm test</span></td><td>เทสไม่ผ่าน</td><td>รัน <span class="mono">npm test</span> ในเครื่อง แก้ให้ผ่าน แล้ว push ใหม่</td></tr>
+    <tr><td>Jenkins แดง: <span class="mono">healthz ไม่ผ่าน</span></td><td>เว็บในกล่องเปิดไม่ขึ้น</td><td>ดู log ท้าย Console Output แล้ว rollback (หัวข้อ 6)</td></tr>
+    <tr><td>เปิด :8080 ไม่ได้<br><span class="mono">ERR_CONNECTION_REFUSED</span></td><td>Jenkins ไม่ได้รัน</td><td>SSH เข้า server: <span class="mono">cd ~/auramatch-jenkins && docker compose up -d</span></td></tr>
+    <tr><td>เว็บขึ้น แต่ login / ข้อมูลไม่มา</td><td>backend บน Render หลับอยู่ หรือยังไม่เพิ่ม domain ใน Firebase</td><td>รอ 30–60 วินาทีแล้วลองใหม่ · เพิ่ม <span class="mono">10.198.200.129</span> ใน Firebase → Authentication → Authorized domains</td></tr>
+    <tr><td>เปิดเว็บไม่ได้เลย</td><td>ไม่ได้อยู่ในเครือข่าย มข.</td><td>ต่อเน็ต มข. หรือ VPN ของ มข. ก่อน</td></tr>
+  </table>
+
+  <div class="note tip"><b class="t">วิธี login เน็ต มข. ให้ server (server ไม่มีหน้าจอ เลยต้องยืม browser จาก Mac)</b>
+    <ol style="margin:1.5mm 0 0; padding-left:5mm">
+      <li>เปิด Terminal แล้วรันทิ้งไว้: <span class="mono">ssh -D 1080 -N project@10.198.200.129</span></li>
+      <li>เปิด Terminal อีกหน้าต่าง รัน:<br><span class="mono">open -na "Google Chrome" --args --proxy-server="socks5://localhost:1080" --user-data-dir=/tmp/kku-login</span></li>
+      <li>ใน Chrome ที่เด้งขึ้นมา เปิด <span class="mono">http://neverssl.com</span> → จะเด้งไปหน้า login มข. → login ด้วยบัญชี มข.</li>
+      <li>ปิด Chrome ตัวนั้น และกด Ctrl+C ที่หน้าต่าง Terminal แรก</li>
+    </ol>
+    <div class="small" style="margin-top:2mm">login จะหมดอายุเป็นรอบ ๆ ถ้า Jenkins กลับมาแดงเรื่อง github.com ให้ทำซ้ำ · ทางแก้ถาวร: ขอศูนย์คอมพิวเตอร์ มข. ยกเว้น NAC ให้ server นี้</div>
+  </div>
+</section>
+
+<!-- ============ 9-10 ============ -->
+<section class="page">
+  <h2>9. คำศัพท์ที่ควรรู้</h2>
+  <table class="glossary">
+    <tr><th>คำ</th><th>ความหมายแบบง่าย</th></tr>
+    <tr><td>Repo (Repository)</td><td>ที่เก็บโค้ดของโปรเจกต์บน GitHub</td></tr>
+    <tr><td>Commit</td><td>การบันทึกงานหนึ่งครั้ง มีรหัสประจำตัว เช่น <span class="mono">46efa72</span> ย้อนกลับไปดูได้เสมอ</td></tr>
+    <tr><td>Push / Pull</td><td>Push = ส่งงานในเครื่องขึ้น GitHub · Pull = ดึงงานล่าสุดจาก GitHub ลงเครื่อง</td></tr>
+    <tr><td>Branch</td><td>สายงานของโค้ด โปรเจกต์นี้ใช้สายเดียวคือ <span class="mono">main</span></td></tr>
+    <tr><td>Build</td><td>แปลงโค้ดให้เป็นเว็บที่พร้อมใช้</td></tr>
+    <tr><td>Deploy</td><td>เอาเว็บเวอร์ชันใหม่ขึ้น server ให้ผู้ใช้เห็น</td></tr>
+    <tr><td>Rollback</td><td>ย้อนเว็บกลับไปเวอร์ชันก่อนหน้า</td></tr>
+    <tr><td>Image (Docker)</td><td>กล่องพัสดุที่แพ็กเว็บไว้พร้อมใช้ ยังไม่ได้เปิด</td></tr>
+    <tr><td>Container</td><td>กล่องที่ถูกเปิดใช้งานอยู่ = เว็บที่กำลังรัน</td></tr>
+    <tr><td>Port</td><td>ประตูของ server เว็บใช้ประตู 80 · Jenkins ใช้ประตู 8080</td></tr>
+    <tr><td>Server</td><td>คอมพิวเตอร์ที่เปิดทิ้งไว้ตลอดเพื่อให้บริการเว็บ</td></tr>
+    <tr><td>SSH</td><td>การเข้าไปสั่งงาน server ผ่าน Terminal</td></tr>
+    <tr><td>CI</td><td>ระบบตรวจงานอัตโนมัติทุกครั้งที่ส่งโค้ด (GitHub Actions)</td></tr>
+    <tr><td>API / Backend</td><td>ระบบหลังบ้านที่หน้าเว็บไปขอข้อมูล</td></tr>
+  </table>
+
+  <h2 style="margin-top:8mm">10. ที่อยู่ระบบทั้งหมด</h2>
+  <table>
+    <tr><th style="width:40mm">ระบบ</th><th>ที่อยู่</th></tr>
+    <tr><td class="name">เว็บ AuraMatch</td><td><span class="mono">http://10.198.200.129</span></td></tr>
+    <tr><td class="name">Jenkins (deploy)</td><td><span class="mono">http://10.198.200.129:8080</span> → job <span class="mono">auramatch-deploy</span></td></tr>
+    <tr><td class="name">โค้ด (GitHub)</td><td><span class="mono">https://github.com/Risa101/auramatch-3</span></td></tr>
+    <tr><td class="name">Backend</td><td><span class="mono">https://auramatch-backend-sb6o.onrender.com</span></td></tr>
+    <tr><td class="name">เข้า server (SSH)</td><td><span class="mono">ssh project@10.198.200.129</span></td></tr>
+  </table>
+  <p class="small">เว็บและ Jenkins เปิดได้เฉพาะในเครือข่าย มข. · ขอรหัสผ่าน server กับผู้ดูแลระบบ ไม่มีเขียนไว้ในเอกสารนี้</p>
+</section>
+
+</body>
+</html>
